@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudentWallet | Student Budget Tracker</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+        <div class="container header-content">
+            <h1>StudentWallet</h1>
+            <p>Student Budget Tracker</p>
+        </div>
+    </header>
+
+    <main id="main-content" class="container">
+
+        <section class="welcome">
+            <h2>My Dashboard</h2>
+            <p>Manage your budget, track your spending and stay on top of your finances.</p>
+            <p class="prototype-note">Prototype — displaying sample data in CAD.</p>
+        </section>
+
+        <!-- F4: Financial Overview -->
+        <section class="overview" aria-labelledby="overview-heading">
+            <h2 id="overview-heading">Financial Overview</h2>
+
+            <div class="overview-grid">
+
+                <div class="stat-card">
+                    <h3>Total Income</h3>
+                    <p id="total-income" class="stat-value">$1,500.00</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Total Expenses</h3>
+                    <p id="total-expenses" class="stat-value">$550.00</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Available Balance</h3>
+                    <p id="available-balance" class="stat-value">$950.00</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Monthly Budget</h3>
+                    <p id="monthly-budget" class="stat-value">$1,200.00</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Remaining Budget</h3>
+                    <p id="remaining-budget" class="stat-value">$650.00</p>
+                </div>
+
+            </div>
+
+            <p id="budget-warning" class="feedback error" role="alert" hidden>
+                You have exceeded your monthly budget.
+            </p>
+        </section>
+
+        <div class="dashboard-grid">
+
+            <div class="form-column">
+
+                <!-- F1: Monthly Budget -->
+                <section class="panel">
+                    <h2>Monthly Budget</h2>
+                    <p>Set or update your monthly spending limit.</p>
+
+                    <form id="budget-form">
+
+                        <label for="budget-amount">Budget Amount (CAD)</label>
+
+                        <input
+                            type="number"
+                            id="budget-amount"
+                            name="budget"
+                            min="0.01"
+                            step="0.01"
+                            value="1200"
+                            required
+                        >
+
+                        <button type="submit" class="btn-primary">
+                            Save Budget
+                        </button>
+
+                        <p id="budget-success" class="feedback success" role="status" hidden>
+                            Monthly budget saved successfully.
+                        </p>
+
+                        <p id="budget-error" class="feedback error" role="alert" hidden>
+                            Please enter a budget greater than zero.
+                        </p>
+
+                    </form>
+                </section>
+
+                <!-- F2: Income and Expenses -->
+                <section class="panel">
+                    <h2 id="transaction-form-heading">Add Transaction</h2>
+                    <p>Record your income or expenses.</p>
+
+                    <form id="transaction-form">
+
+                        <label for="description">Description</label>
+                        <input
+                            type="text"
+                            id="description"
+                            name="description"
+                            placeholder="e.g. Groceries"
+                            required
+                        >
+
+                        <label for="amount">Amount (CAD)</label>
+                        <input
+                            type="number"
+                            id="amount"
+                            name="amount"
+                            min="0.01"
+                            step="0.01"
+                            placeholder="0.00"
+                            required
+                        >
+
+                        <label for="type">Transaction Type</label>
+                        <select id="type" name="type" required>
+                            <option value="">Select a type</option>
+                            <option value="income">Income</option>
+                            <option value="expense">Expense</option>
+                        </select>
+
+                        <!-- F3: Expense Categories -->
+                        <label for="category">Category</label>
+                        <select id="category" name="category" required>
+                            <option value="">Select a category</option>
+                            <option value="Food and Groceries">Food and Groceries</option>
+                            <option value="Transportation">Transportation</option>
+                            <option value="Rent and Housing">Rent and Housing</option>
+                            <option value="Education and School Supplies">Education and School Supplies</option>
+                            <option value="Entertainment">Entertainment</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Subscriptions">Subscriptions</option>
+                            <option value="Other">Other</option>
+                        </select>
+
+                        <label for="date">Date</label>
+                        <input type="date" id="date" name="date" required>
+
+                        <button type="submit" id="transaction-submit" class="btn-primary">
+                            Add Transaction
+                        </button>
+
+                        <button type="button" id="cancel-edit" class="btn-secondary" hidden>
+                            Cancel Edit
+                        </button>
+
+                        <p id="transaction-success" class="feedback success" role="status" hidden>
+                            Transaction saved successfully.
+                        </p>
+
+                        <p id="transaction-error" class="feedback error" role="alert" hidden>
+                            Please complete all fields with valid information.
+                        </p>
+
+                    </form>
+                </section>
+
+            </div>
+
+            <div class="results-column">
+
+                <!-- F3: Expense Breakdown -->
+                <section class="panel">
+                    <h2>Expense Breakdown</h2>
+                    <p>See where your money is going.</p>
+
+                    <div id="category-breakdown">
+
+                        <div class="category-item">
+                            <div class="category-label">
+                                <span>Rent and Housing</span>
+                                <span>$350.00</span>
+                            </div>
+                            <progress value="350" max="550" aria-label="Rent and Housing spending"></progress>
+                        </div>
+
+                        <div class="category-item">
+                            <div class="category-label">
+                                <span>Food and Groceries</span>
+                                <span>$150.00</span>
+                            </div>
+                            <progress value="150" max="550" aria-label="Food and Groceries spending"></progress>
+                        </div>
+
+                        <div class="category-item">
+                            <div class="category-label">
+                                <span>Transportation</span>
+                                <span>$50.00</span>
+                            </div>
+                            <progress value="50" max="550" aria-label="Transportation spending"></progress>
+                        </div>
+
+                    </div>
+
+                    <p id="empty-categories" class="empty-state" hidden>
+                        No expenses recorded yet.
+                    </p>
+                </section>
+
+                <!-- F5: Transaction History -->
+                <section class="panel">
+                    <h2>Transaction History</h2>
+                    <p>View and manage your transactions.</p>
+
+                    <ul id="transaction-list" class="transaction-list">
+
+                        <li class="transaction" data-id="4">
+                            <div class="transaction-details">
+                                <h3>Bus Pass</h3>
+                                <p>Transportation</p>
+                                <time datetime="2026-12-03">Dec 3, 2026</time>
+                            </div>
+
+                            <div class="transaction-controls">
+                                <p class="expense-amount">-$50.00</p>
+                                <div class="action-buttons">
+                                    <button type="button" class="edit-btn" aria-label="Edit Bus Pass">Edit</button>
+                                    <button type="button" class="delete-btn" aria-label="Delete Bus Pass">Delete</button>
+                                </div>
+                            </div>
+                        </li>
+
+                        <li class="transaction" data-id="3">
+                            <div class="transaction-details">
+                                <h3>Groceries</h3>
+                                <p>Food and Groceries</p>
+                                <time datetime="2026-12-02">Dec 2, 2026</time>
+                            </div>
+
+                            <div class="transaction-controls">
+                                <p class="expense-amount">-$150.00</p>
+                                <div class="action-buttons">
+                                    <button type="button" class="edit-btn" aria-label="Edit Groceries">Edit</button>
+                                    <button type="button" class="delete-btn" aria-label="Delete Groceries">Delete</button>
+                                </div>
+                            </div>
+                        </li>
+
+                        <li class="transaction" data-id="2">
+                            <div class="transaction-details">
+                                <h3>Rent</h3>
+                                <p>Rent and Housing</p>
+                                <time datetime="2026-12-01">Dec 1, 2026</time>
+                            </div>
+
+                            <div class="transaction-controls">
+                                <p class="expense-amount">-$350.00</p>
+                                <div class="action-buttons">
+                                    <button type="button" class="edit-btn" aria-label="Edit Rent">Edit</button>
+                                    <button type="button" class="delete-btn" aria-label="Delete Rent">Delete</button>
+                                </div>
+                            </div>
+                        </li>
+
+                        <li class="transaction" data-id="1">
+                            <div class="transaction-details">
+                                <h3>Part-time Job</h3>
+                                <p>Other · Income</p>
+                                <time datetime="2026-12-01">Dec 1, 2026</time>
+                            </div>
+
+                            <div class="transaction-controls">
+                                <p class="income-amount">+$1,500.00</p>
+                                <div class="action-buttons">
+                                    <button type="button" class="edit-btn" aria-label="Edit Part-time Job">Edit</button>
+                                    <button type="button" class="delete-btn" aria-label="Delete Part-time Job">Delete</button>
+                                </div>
+                            </div>
+                        </li>
+
+                    </ul>
+
+                    <p id="empty-transactions" class="empty-state" hidden>
+                        No transactions yet. Start by adding your first income or expense.
+                    </p>
+
+                    <p id="history-feedback" class="feedback success" role="status" hidden></p>
+
+                </section>
+
+            </div>
+
+        </div>
+
+        <!-- Reset Application -->
+        <section class="panel reset-panel">
+            <h2>Manage Data</h2>
+            <p>Reset your budget and remove all saved transactions from this browser.</p>
+
+            <button type="button" id="reset-app" class="btn-danger">
+                Reset All Data
+            </button>
+
+            <p id="reset-feedback" class="feedback success" role="status" hidden>
+                All saved data has been cleared.
+            </p>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>StudentWallet &copy; 2026</p>
+            <p>MTM6302 — Web Development with JavaScript</p>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

@@ -43,4 +43,15 @@ If there is no response at all by November 28, 2026 at 7:40 a.m., I will contact
 
 ## Follow-up log
 
-- [Date/time]: [Follow-up sent, or response received and decision made]
+## December 3, 2026 – Milestone 3 Progress Update
+
+**From:** Amon Euteneier  
+**To:** Katok Mujing
+
+**Purpose:** Provide an update on the development of StudentWallet.
+
+**Discussion:** Shared the progress of the completed HTML and CSS interface and the planned JavaScript functionality. Requested feedback on current-month financial calculations and newest-first transaction history.
+
+**Status:** Awaiting client feedback.
+
+**Next action:** Share the published GitHub Pages prototype and record any feedback received.
