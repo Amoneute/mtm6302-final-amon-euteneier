@@ -43,7 +43,7 @@ The JavaScript file contains detailed pseudocode for all required interactions. 
 
 ## Live Site
 
-[StudentWallet — GitHub Pages Prototype](REPLACE-WITH-LIVE-URL)
+[StudentWallet — GitHub Pages Prototype](https://amoneute.github.io/mtm6302-final-amon-euteneier/)
 
 ## Next Steps
 
