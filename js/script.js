@@ -2,437 +2,997 @@
     StudentWallet - Student Budget Tracker
     Developer: Amon Euteneier
     Course: MTM6302
-    Milestone 3 - JavaScript Implementation Plan
-
-    The HTML and CSS interface is complete.
-    The following comments describe the planned JavaScript.
-    Application functionality will be implemented for the final submission.
+    Final Project
 */
 
-
 // ========================================
-// 1. VARIABLES AND APPLICATION DATA
+// 1. APPLICATION DATA
 // ========================================
 
-// Create a monthlyBudget variable with a starting value of 0.
+const storageKey = "studentWalletData";
 
-// Create an empty transactions array.
+let monthlyBudget = 0;
+let transactions = [];
+let editingId = null;
 
-// Each transaction will be an object containing:
-// - id: unique identifier
-// - description: string
-// - amount: positive number
-// - type: income or expense
-// - category: string
-// - date: string
-
-// Create an array containing the eight expense categories:
-// Food and Groceries
-// Transportation
-// Rent and Housing
-// Education and School Supplies
-// Entertainment
-// Shopping
-// Subscriptions
-// Other
-
-// Create an editingId variable with a starting value of null.
-// This will track which transaction is being edited.
-
-// Use "studentWalletData" as the Local Storage key.
-
+const categories = [
+    "Food and Groceries",
+    "Transportation",
+    "Rent and Housing",
+    "Education and School Supplies",
+    "Entertainment",
+    "Shopping",
+    "Subscriptions",
+    "Other"
+];
 
 // ========================================
 // 2. DOM ELEMENTS
 // ========================================
 
-// Use document.querySelector() to select:
+const budgetForm = document.querySelector("#budget-form");
+const budgetAmount = document.querySelector("#budget-amount");
 
-// Budget form:
-// #budget-form
-// #budget-amount
+const transactionForm = document.querySelector("#transaction-form");
+const descriptionInput = document.querySelector("#description");
+const amountInput = document.querySelector("#amount");
+const typeInput = document.querySelector("#type");
+const categoryInput = document.querySelector("#category");
+const dateInput = document.querySelector("#date");
 
-// Transaction form:
-// #transaction-form
-// #description
-// #amount
-// #type
-// #category
-// #date
-// #transaction-submit
-// #transaction-form-heading
-// #cancel-edit
+const transactionSubmit = document.querySelector("#transaction-submit");
+const transactionHeading = document.querySelector("#transaction-form-heading");
+const cancelEditButton = document.querySelector("#cancel-edit");
 
-// Financial overview:
-// #total-income
-// #total-expenses
-// #available-balance
-// #monthly-budget
-// #remaining-budget
-// #budget-warning
+const totalIncomeDisplay = document.querySelector("#total-income");
+const totalExpensesDisplay = document.querySelector("#total-expenses");
+const availableBalanceDisplay = document.querySelector("#available-balance");
+const monthlyBudgetDisplay = document.querySelector("#monthly-budget");
+const remainingBudgetDisplay = document.querySelector("#remaining-budget");
+const budgetWarning = document.querySelector("#budget-warning");
 
-// Result areas:
-// #category-breakdown
-// #transaction-list
-// #empty-categories
-// #empty-transactions
+const categoryBreakdown = document.querySelector("#category-breakdown");
+const transactionList = document.querySelector("#transaction-list");
 
-// Feedback messages:
-// #budget-success
-// #budget-error
-// #transaction-success
-// #transaction-error
-// #history-feedback
-// #reset-feedback
+const emptyCategories = document.querySelector("#empty-categories");
+const emptyTransactions = document.querySelector("#empty-transactions");
 
-// Reset button:
-// #reset-app
+const budgetSuccess = document.querySelector("#budget-success");
+const budgetError = document.querySelector("#budget-error");
 
+const transactionSuccess = document.querySelector("#transaction-success");
+const transactionError = document.querySelector("#transaction-error");
+
+const historyFeedback = document.querySelector("#history-feedback");
+
+const resetButton = document.querySelector("#reset-app");
+const resetFeedback = document.querySelector("#reset-feedback");
 
 // ========================================
-// 3. APPLICATION STARTUP
+// 3. HELPER FUNCTIONS
 // ========================================
 
-// Create an initializeApp() function.
+// Format numbers as Canadian dollars.
+function formatMoney(amount) {
+    return amount.toLocaleString("en-CA", {
+        style: "currency",
+        currency: "CAD"
+    });
+}
 
-// 1. Call loadData() to check for saved data.
-// 2. If saved data exists, restore the budget and transactions.
-// 3. If no saved data exists, use 0 and an empty array.
-// 4. If saved data cannot be read, use the empty starting state
-//    and display a message explaining the problem.
-// 5. Display the current budget in the budget input.
-// 6. Call displayDashboard().
-// 7. Call displayCategories().
-// 8. Call displayTransactions().
-// 9. Register the event listeners.
+// Round financial calculations to two decimal places.
+function roundMoney(amount) {
+    return Math.round(amount * 100) / 100;
+}
 
-// The sample HTML transactions will be replaced with actual
-// application data when JavaScript is implemented.
+// Check whether an amount is valid.
+function validAmount(amount) {
+    return Number.isFinite(amount) &&
+        amount > 0 &&
+        Math.abs(amount * 100 - Math.round(amount * 100)) < 0.000001;
+}
 
+// Check whether a date is valid.
+function validDate(date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        return false;
+    }
+
+    const parsedDate = new Date(date + "T12:00:00");
+
+    if (Number.isNaN(parsedDate.getTime())) {
+        return false;
+    }
+
+    const parts = date.split("-").map(Number);
+
+    return parsedDate.getFullYear() === parts[0] &&
+        parsedDate.getMonth() + 1 === parts[1] &&
+        parsedDate.getDate() === parts[2];
+}
+
+// Get transactions from the current calendar month.
+function getMonthlyTransactions() {
+    const today = new Date();
+
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+
+    const currentMonth = `${year}-${month}`;
+
+    return transactions.filter(function (transaction) {
+        return transaction.date.startsWith(currentMonth);
+    });
+}
+
+// Display a success or error message.
+function showFeedback(element, message, isError = false) {
+    element.textContent = message;
+    element.classList.toggle("error", isError);
+    element.classList.toggle("success", !isError);
+    element.setAttribute("role", isError ? "alert" : "status");
+    element.hidden = false;
+}
+
+// Hide previous feedback messages.
+function clearFeedback() {
+    const messages = [
+        budgetSuccess,
+        budgetError,
+        transactionSuccess,
+        transactionError,
+        historyFeedback,
+        resetFeedback
+    ];
+
+    messages.forEach(function (message) {
+        message.hidden = true;
+    });
+}
+
+// Remove invalid input styles.
+function clearInvalidFields() {
+    document.querySelectorAll('[aria-invalid="true"]')
+        .forEach(function (element) {
+            element.removeAttribute("aria-invalid");
+        });
+}
 
 // ========================================
-// 4. EVENT LISTENERS
+// 4. LOCAL STORAGE
 // ========================================
 
-// Add a submit event listener to the budget form.
-// Call setBudget() when the form is submitted.
+function saveData() {
+    const data = {
+        monthlyBudget: monthlyBudget,
+        transactions: transactions
+    };
 
-// Add a submit event listener to the transaction form.
-// If editingId is null, call addTransaction().
-// Otherwise, call editTransaction().
+    try {
+        localStorage.setItem(storageKey, JSON.stringify(data));
+        return true;
+    } catch (error) {
+        console.error("Unable to save StudentWallet data:", error);
+        return false;
+    }
+}
 
-// Add a change event listener to the transaction type input.
-// If the type is income, allow the Other category.
-// If the type is expense, require a valid expense category.
+function loadData() {
+    try {
+        const savedData = localStorage.getItem(storageKey);
 
-// Add a click event listener to the transaction list.
-// Check whether the clicked button is Edit or Delete.
-// Find the transaction ID using its data-id attribute.
+        if (!savedData) {
+            return true;
+        }
 
-// Add a click event listener to the cancel edit button.
-// Clear the form and return it to add mode.
+        const data = JSON.parse(savedData);
 
-// Add a click event listener to the reset button.
-// Call resetApp().
+        if (!data || typeof data !== "object") {
+            throw new Error("Invalid saved data.");
+        }
 
+        if (
+            typeof data.monthlyBudget !== "number" ||
+            (data.monthlyBudget !== 0 && !validAmount(data.monthlyBudget))
+        ) {
+            throw new Error("Invalid saved budget.");
+        }
+
+        if (!Array.isArray(data.transactions)) {
+            throw new Error("Invalid transaction list.");
+        }
+
+        const validTransactions = data.transactions.every(function (transaction) {
+            return transaction &&
+                typeof transaction.id === "string" &&
+                typeof transaction.description === "string" &&
+                transaction.description.trim() !== "" &&
+                validAmount(transaction.amount) &&
+                ["income", "expense"].includes(transaction.type) &&
+                categories.includes(transaction.category) &&
+                validDate(transaction.date);
+        });
+
+        const uniqueIds = new Set(
+            data.transactions.map(function (transaction) {
+                return transaction.id;
+            })
+        );
+
+        if (!validTransactions || uniqueIds.size !== data.transactions.length) {
+            throw new Error("Invalid saved transactions.");
+        }
+
+        monthlyBudget = data.monthlyBudget;
+        transactions = data.transactions;
+
+        return true;
+
+    } catch (error) {
+        console.error("Unable to load StudentWallet data:", error);
+
+        monthlyBudget = 0;
+        transactions = [];
+
+        return false;
+    }
+}
 
 // ========================================
 // 5. F1 - MONTHLY BUDGET
 // ========================================
 
-// Create a validateBudget() function.
+function validateBudget(amount) {
+    return validAmount(amount);
+}
 
-// 1. Convert the budget input into a number.
-// 2. Check that the input is not empty.
-// 3. Check that the number is finite and greater than 0.
-// 4. Return whether the budget is valid.
+function setBudget(event) {
+    event.preventDefault();
 
-// Create a setBudget() function.
+    clearFeedback();
+    clearInvalidFields();
 
-// 1. Prevent the form from reloading the page.
-// 2. Read the budget input.
-// 3. Call validateBudget().
-// 4. If invalid, display an error and stop.
-// 5. Keep the previous budget if validation fails.
-// 6. If valid, update monthlyBudget.
-// 7. Call displayDashboard().
-// 8. Call saveData().
-// 9. Hide the error message.
-// 10. Display a success message if saving succeeds.
+    const amount = Number(budgetAmount.value);
 
+    if (!validateBudget(amount)) {
+        budgetAmount.setAttribute("aria-invalid", "true");
+
+        showFeedback(
+            budgetError,
+            "Please enter a budget greater than zero with no more than two decimal places.",
+            true
+        );
+
+        budgetAmount.focus();
+        return;
+    }
+
+    monthlyBudget = roundMoney(amount);
+
+    displayDashboard();
+
+    if (saveData()) {
+        showFeedback(
+            budgetSuccess,
+            "Monthly budget saved successfully."
+        );
+    } else {
+        showFeedback(
+            budgetError,
+            "Budget updated, but it could not be saved in this browser.",
+            true
+        );
+    }
+}
 
 // ========================================
-// 6. F2 - ADD INCOME AND EXPENSES
+// 6. F2 - INCOME AND EXPENSES
 // ========================================
 
-// Create a validateTransaction() function.
+// Read information from the transaction form.
+function readTransactionForm() {
+    return {
+        description: descriptionInput.value.trim(),
+        amount: Number(amountInput.value),
+        type: typeInput.value,
+        category: categoryInput.value,
+        date: dateInput.value
+    };
+}
 
-// 1. Check that the description is not empty after trimming.
-// 2. Convert the amount into a number.
-// 3. Check that the amount is finite and greater than 0.
-// 4. Check that the type is income or expense.
-// 5. Check that the category is valid.
-// 6. Require an expense category for expense transactions.
-// 7. Check that a valid date has been entered.
-// 8. Return whether the transaction is valid.
+// Validate transaction information.
+function validateTransaction(transaction) {
 
-// Create an addTransaction() function.
+    if (transaction.description === "") {
+        descriptionInput.setAttribute("aria-invalid", "true");
+        descriptionInput.focus();
 
-// 1. Prevent the form from reloading the page.
-// 2. Read the description, amount, type, category and date.
-// 3. Trim unnecessary spaces from the description.
-// 4. Call validateTransaction().
-// 5. If invalid, show an error and stop.
-// 6. Create a transaction object with a unique ID.
-// 7. Add the object to the transactions array using push().
-// 8. Call displayDashboard().
-// 9. Call displayCategories().
-// 10. Call displayTransactions().
-// 11. Call saveData().
-// 12. Reset the transaction form.
-// 13. Hide the error message.
-// 14. Display confirmation if saving succeeds.
+        return "Please enter a transaction description.";
+    }
 
+    if (!validAmount(transaction.amount)) {
+        amountInput.setAttribute("aria-invalid", "true");
+        amountInput.focus();
+
+        return "Please enter an amount greater than zero with no more than two decimal places.";
+    }
+
+    if (
+        transaction.type !== "income" &&
+        transaction.type !== "expense"
+    ) {
+        typeInput.setAttribute("aria-invalid", "true");
+        typeInput.focus();
+
+        return "Please select a transaction type.";
+    }
+
+    if (!categories.includes(transaction.category)) {
+        categoryInput.setAttribute("aria-invalid", "true");
+        categoryInput.focus();
+
+        return "Please select a valid category.";
+    }
+
+    if (!validDate(transaction.date)) {
+        dateInput.setAttribute("aria-invalid", "true");
+        dateInput.focus();
+
+        return "Please enter a valid date.";
+    }
+
+    return "";
+}
+
+// Add a new transaction.
+function addTransaction(transaction) {
+
+    const newTransaction = {
+        id: Date.now().toString() + "-" +
+            Math.random().toString(36).slice(2, 10),
+        description: transaction.description,
+        amount: roundMoney(transaction.amount),
+        type: transaction.type,
+        category: transaction.category,
+        date: transaction.date
+    };
+
+    transactions.push(newTransaction);
+
+    updateInterface();
+
+    const saved = saveData();
+
+    resetTransactionForm();
+
+    if (saved) {
+        showFeedback(
+            transactionSuccess,
+            "Transaction added successfully."
+        );
+    } else {
+        showFeedback(
+            transactionError,
+            "Transaction added, but it could not be saved.",
+            true
+        );
+    }
+}
+
+// Handle both adding and editing transactions.
+function handleTransactionSubmit(event) {
+    event.preventDefault();
+
+    clearFeedback();
+    clearInvalidFields();
+
+    const transaction = readTransactionForm();
+    const errorMessage = validateTransaction(transaction);
+
+    if (errorMessage !== "") {
+        showFeedback(transactionError, errorMessage, true);
+        return;
+    }
+
+    if (editingId === null) {
+        addTransaction(transaction);
+    } else {
+        editTransaction(transaction);
+    }
+}
 
 // ========================================
 // 7. F3 - EXPENSE CATEGORIES
 // ========================================
 
-// Create a calculateCategories() function.
+function calculateCategories() {
+    const categoryTotals = {};
 
-// 1. Filter the transactions array to include expenses
-//    from the current calendar month.
-// 2. Create an object to store each category total.
-// 3. Start each category total at 0.
-// 4. Loop through the filtered expense transactions.
-// 5. Add each expense amount to its category total.
-// 6. Return the category totals.
+    categories.forEach(function (category) {
+        categoryTotals[category] = 0;
+    });
 
-// Create a displayCategories() function.
+    const expenses = getMonthlyTransactions().filter(
+        function (transaction) {
+            return transaction.type === "expense";
+        }
+    );
 
-// 1. Call calculateCategories().
-// 2. Clear the existing category breakdown.
-// 3. If there are no expenses, show the empty message.
-// 4. Otherwise, hide the empty message.
-// 5. Loop through the categories with recorded expenses.
-// 6. Display each category name and total amount.
-// 7. Calculate its share of total monthly expenses.
-// 8. Update the progress bar for each category.
-// 9. Avoid dividing by zero when there are no expenses.
+    expenses.forEach(function (transaction) {
+        categoryTotals[transaction.category] += transaction.amount;
+    });
 
+    return categoryTotals;
+}
+
+function displayCategories() {
+    const categoryTotals = calculateCategories();
+
+    const totalExpenses = calculateTotals().totalExpenses;
+
+    categoryBreakdown.textContent = "";
+
+    if (totalExpenses === 0) {
+        categoryBreakdown.hidden = true;
+        emptyCategories.hidden = false;
+        return;
+    }
+
+    categoryBreakdown.hidden = false;
+    emptyCategories.hidden = true;
+
+    categories.forEach(function (category) {
+
+        const amount = roundMoney(categoryTotals[category]);
+
+        if (amount === 0) {
+            return;
+        }
+
+        const categoryItem = document.createElement("div");
+        categoryItem.classList.add("category-item");
+
+        const categoryLabel = document.createElement("div");
+        categoryLabel.classList.add("category-label");
+
+        const name = document.createElement("span");
+        name.textContent = category;
+
+        const value = document.createElement("span");
+        value.textContent = formatMoney(amount);
+
+        categoryLabel.append(name, value);
+
+        const progress = document.createElement("progress");
+
+        progress.max = totalExpenses;
+        progress.value = amount;
+
+        progress.setAttribute(
+            "aria-label",
+            `${category}: ${formatMoney(amount)}`
+        );
+
+        categoryItem.append(categoryLabel, progress);
+
+        categoryBreakdown.appendChild(categoryItem);
+    });
+}
 
 // ========================================
 // 8. F4 - FINANCIAL OVERVIEW
 // ========================================
 
-// Create a calculateTotals() function.
+function calculateTotals() {
 
-// 1. Filter transactions to the current calendar month.
-// 2. Filter those transactions by income.
-// 3. Use reduce() to calculate total income.
-// 4. Filter those transactions by expense.
-// 5. Use reduce() to calculate total expenses.
-// 6. Calculate available balance:
-//    total income - total expenses.
-// 7. Calculate remaining budget:
-//    monthly budget - total expenses.
-// 8. Return the calculated values in an object.
+    const monthlyTransactions = getMonthlyTransactions();
 
-// Create a displayDashboard() function.
+    const income = monthlyTransactions.filter(
+        function (transaction) {
+            return transaction.type === "income";
+        }
+    );
 
-// 1. Call calculateTotals().
-// 2. Update the total income element using textContent.
-// 3. Update the total expenses element.
-// 4. Update the available balance element.
-// 5. Update the monthly budget element.
-// 6. Update the remaining budget element.
-// 7. Format all amounts as Canadian dollars.
-// 8. Display $0.00 when no data is available.
-// 9. If expenses exceed the budget, show the budget warning.
-// 10. Otherwise, hide the budget warning.
-// 11. Use text and colour to communicate overspending.
+    const expenses = monthlyTransactions.filter(
+        function (transaction) {
+            return transaction.type === "expense";
+        }
+    );
 
+    const totalIncome = roundMoney(income.reduce(
+        function (total, transaction) {
+            return total + transaction.amount;
+        }, 0
+    ));
 
-// ========================================
-// 9. F5 - DISPLAY TRANSACTION HISTORY
-// ========================================
+    const totalExpenses = roundMoney(expenses.reduce(
+        function (total, transaction) {
+            return total + transaction.amount;
+        }, 0
+    ));
 
-// Create a displayTransactions() function.
+    const availableBalance = roundMoney(
+        totalIncome - totalExpenses
+    );
 
-// 1. Clear the current transaction list.
-// 2. Check whether the transactions array is empty.
-// 3. If empty, show the empty transaction message.
-// 4. Otherwise, hide the empty message.
-// 5. Sort a copy of the transactions by date, newest first.
-// 6. Loop through the transactions.
-// 7. Create a list item for each transaction.
-// 8. Display its description, category, date and amount.
-// 9. Use textContent for user-entered information.
-// 10. Display a plus sign for income.
-// 11. Display a minus sign for expenses.
-// 12. Add the appropriate income or expense CSS class.
-// 13. Create Edit and Delete buttons.
-// 14. Give each button a descriptive accessible label.
-// 15. Store the transaction ID using a data-id attribute.
-// 16. Append the list item to the transaction list.
+    const remainingBudget = roundMoney(
+        monthlyBudget - totalExpenses
+    );
 
+    return {
+        totalIncome: totalIncome,
+        totalExpenses: totalExpenses,
+        availableBalance: availableBalance,
+        remainingBudget: remainingBudget
+    };
+}
 
-// ========================================
-// 10. F5 - EDIT TRANSACTION
-// ========================================
+function displayDashboard() {
 
-// When an Edit button is clicked:
+    const totals = calculateTotals();
 
-// 1. Find the matching transaction using find().
-// 2. Store its ID in editingId.
-// 3. Fill the transaction form with its existing information.
-// 4. Change the form heading to "Edit Transaction".
-// 5. Change the submit button to "Save Changes".
-// 6. Show the Cancel Edit button.
-// 7. Move keyboard focus to the description input.
+    totalIncomeDisplay.textContent =
+        formatMoney(totals.totalIncome);
 
-// Create an editTransaction() function.
+    totalExpensesDisplay.textContent =
+        formatMoney(totals.totalExpenses);
 
-// 1. Prevent the form from reloading the page.
-// 2. Read the updated form values.
-// 3. Call validateTransaction().
-// 4. If invalid, display an error and stop.
-// 5. Keep the original transaction unchanged if invalid.
-// 6. Find the original transaction using editingId.
-// 7. Update its description, amount, type, category and date.
-// 8. Keep the original transaction ID.
-// 9. Call displayDashboard().
-// 10. Call displayCategories().
-// 11. Call displayTransactions().
-// 12. Call saveData().
-// 13. Reset the form and editingId.
-// 14. Restore the Add Transaction heading and button.
-// 15. Hide the Cancel Edit button.
-// 16. Display confirmation if saving succeeds.
+    availableBalanceDisplay.textContent =
+        formatMoney(totals.availableBalance);
 
-// When Cancel Edit is clicked:
+    monthlyBudgetDisplay.textContent =
+        formatMoney(monthlyBudget);
 
-// 1. Reset the transaction form.
-// 2. Set editingId back to null.
-// 3. Restore the original heading and submit button.
-// 4. Hide the Cancel Edit button.
-// 5. Clear any previous form feedback.
-// 6. Leave the original transaction unchanged.
+    remainingBudgetDisplay.textContent =
+        formatMoney(totals.remainingBudget);
 
+    if (monthlyBudget === 0) {
+        budgetWarning.textContent =
+            "Set a monthly budget to track your spending limit.";
+
+        budgetWarning.hidden = false;
+
+        remainingBudgetDisplay.classList.remove("negative-value");
+
+    } else if (totals.remainingBudget < 0) {
+
+        budgetWarning.textContent =
+            "You have exceeded your monthly budget.";
+
+        budgetWarning.hidden = false;
+
+        remainingBudgetDisplay.classList.add("negative-value");
+
+    } else {
+
+        budgetWarning.hidden = true;
+
+        remainingBudgetDisplay.classList.remove("negative-value");
+    }
+
+    availableBalanceDisplay.classList.toggle(
+        "negative-value",
+        totals.availableBalance < 0
+    );
+}
 
 // ========================================
-// 11. F5 - DELETE TRANSACTION
+// 9. F5 - TRANSACTION HISTORY
 // ========================================
 
-// Create a deleteTransaction() function.
+function displayTransactions() {
 
-// 1. Receive the ID of the selected transaction.
-// 2. Ask the user to confirm the deletion using confirm().
-// 3. If the user cancels, stop without changing anything.
-// 4. If confirmed, use filter() to remove the matching ID.
-// 5. If the deleted transaction was being edited,
-//    cancel edit mode.
-// 6. Call displayDashboard().
-// 7. Call displayCategories().
-// 8. Call displayTransactions().
-// 9. Call saveData().
-// 10. Display confirmation if saving succeeds.
-// 11. Return keyboard focus to an appropriate control.
+    transactionList.textContent = "";
 
+    if (transactions.length === 0) {
+        transactionList.hidden = true;
+        emptyTransactions.hidden = false;
+        return;
+    }
 
-// ========================================
-// 12. LOCAL STORAGE
-// ========================================
+    transactionList.hidden = false;
+    emptyTransactions.hidden = true;
 
-// Create a saveData() function.
+    // Sort a copy of the array by date.
+    const sortedTransactions = [...transactions].sort(
+        function (a, b) {
+            return b.date.localeCompare(a.date);
+        }
+    );
 
-// 1. Create an object containing monthlyBudget
-//    and the transactions array.
-// 2. Convert the object into JSON using JSON.stringify().
-// 3. Save the JSON using localStorage.setItem().
-// 4. Use "studentWalletData" as the storage key.
-// 5. Handle storage errors and inform the user if data
-//    could not be saved.
+    sortedTransactions.forEach(function (transaction) {
 
-// Create a loadData() function.
+        const item = document.createElement("li");
+        item.classList.add("transaction");
+        item.dataset.id = transaction.id;
 
-// 1. Use localStorage.getItem() to retrieve saved data.
-// 2. Check whether saved data exists.
-// 3. If it exists, convert it using JSON.parse().
-// 4. Check that the saved budget is a valid number.
-// 5. Check that transactions is a valid array.
-// 6. Validate the saved transaction objects.
-// 7. Restore the budget and valid transactions.
-// 8. If saved data is missing or invalid,
-//    use the default empty application state.
-// 9. Handle JSON parsing and Local Storage errors.
+        const details = document.createElement("div");
+        details.classList.add("transaction-details");
 
+        const title = document.createElement("h3");
+        title.textContent = transaction.description;
 
-// ========================================
-// 13. RESET APPLICATION
-// ========================================
+        const category = document.createElement("p");
+        category.textContent = transaction.category +
+            (transaction.type === "income" ? " · Income" : " · Expense");
 
-// Create a resetApp() function.
+        const date = document.createElement("time");
+        date.dateTime = transaction.date;
 
-// 1. Ask the user to confirm using confirm().
-// 2. Explain that all saved budget and transaction data
-//    will be removed.
-// 3. If the user cancels, stop.
-// 4. Remove "studentWalletData" using
-//    localStorage.removeItem().
-// 5. If removal fails, display an error and stop.
-// 6. Set monthlyBudget back to 0.
-// 7. Set transactions back to an empty array.
-// 8. Set editingId back to null.
-// 9. Reset both forms.
-// 10. Restore the Add Transaction heading and button.
-// 11. Hide previous feedback and editing controls.
-// 12. Call displayDashboard().
-// 13. Call displayCategories().
-// 14. Call displayTransactions().
-// 15. Display a reset confirmation.
-// 16. Verify that refreshing the page keeps the app empty.
+        date.textContent = new Date(
+            transaction.date + "T12:00:00"
+        ).toLocaleDateString("en-CA", {
+            year: "numeric",
+            month: "short",
+            day: "numeric"
+        });
 
-// Only remove StudentWallet data.
-// Do not use localStorage.clear() because it could
-// remove unrelated saved information.
+        details.append(title, category, date);
 
+        const controls = document.createElement("div");
+        controls.classList.add("transaction-controls");
 
-// ========================================
-// 14. INTERFACE FEEDBACK
-// ========================================
+        const amount = document.createElement("p");
 
-// Use the hidden property to show or hide feedback messages.
+        if (transaction.type === "income") {
+            amount.classList.add("income-amount");
+            amount.textContent = "+" + formatMoney(transaction.amount);
+        } else {
+            amount.classList.add("expense-amount");
+            amount.textContent = "-" + formatMoney(transaction.amount);
+        }
 
-// Success state:
-// Display confirmation after a successful action.
+        const actions = document.createElement("div");
+        actions.classList.add("action-buttons");
 
-// Error state:
-// Display a clear explanation of invalid input or storage errors.
-// Add aria-invalid to invalid form controls.
-// Remove aria-invalid after the input is corrected.
+        const editButton = document.createElement("button");
 
-// Empty state:
-// Display the empty transaction and category messages
-// when no relevant data exists.
+        editButton.type = "button";
+        editButton.classList.add("edit-btn");
+        editButton.textContent = "Edit";
 
-// Budget warning:
-// Display a warning when monthly expenses exceed the budget.
+        editButton.setAttribute(
+            "aria-label",
+            "Edit " + transaction.description
+        );
 
-// Loading state:
-// Not required because StudentWallet does not use an API.
-// All data is entered by the user and stored locally.
+        const deleteButton = document.createElement("button");
 
+        deleteButton.type = "button";
+        deleteButton.classList.add("delete-btn");
+        deleteButton.textContent = "Delete";
+
+        deleteButton.setAttribute(
+            "aria-label",
+            "Delete " + transaction.description
+        );
+
+        actions.append(editButton, deleteButton);
+        controls.append(amount, actions);
+        item.append(details, controls);
+
+        transactionList.appendChild(item);
+    });
+}
 
 // ========================================
-// 15. FINAL IMPLEMENTATION
+// 10. EDIT TRANSACTION
 // ========================================
 
-// Once all functions are implemented, call initializeApp().
+function startEdit(id) {
 
-// Test each feature individually before moving to the next.
-// Check the browser console for JavaScript errors.
-// Test Local Storage by refreshing the page.
-// Test the application on narrow and wide screens.
+    const transaction = transactions.find(
+        function (item) {
+            return item.id === id;
+        }
+    );
 
-// End of Milestone 3 implementation plan.
+    if (!transaction) {
+        return;
+    }
+
+    clearFeedback();
+    clearInvalidFields();
+
+    editingId = id;
+
+    descriptionInput.value = transaction.description;
+    amountInput.value = transaction.amount;
+    typeInput.value = transaction.type;
+    categoryInput.value = transaction.category;
+    dateInput.value = transaction.date;
+
+    transactionHeading.textContent = "Edit Transaction";
+    transactionSubmit.textContent = "Save Changes";
+
+    cancelEditButton.hidden = false;
+
+    descriptionInput.focus();
+}
+
+function editTransaction(updatedTransaction) {
+
+    const transaction = transactions.find(
+        function (item) {
+            return item.id === editingId;
+        }
+    );
+
+    if (!transaction) {
+        showFeedback(
+            transactionError,
+            "Transaction could not be found.",
+            true
+        );
+
+        return;
+    }
+
+    transaction.description = updatedTransaction.description;
+    transaction.amount = roundMoney(updatedTransaction.amount);
+    transaction.type = updatedTransaction.type;
+    transaction.category = updatedTransaction.category;
+    transaction.date = updatedTransaction.date;
+
+    updateInterface();
+
+    const saved = saveData();
+
+    resetTransactionForm();
+
+    if (saved) {
+        showFeedback(
+            transactionSuccess,
+            "Transaction updated successfully."
+        );
+    } else {
+        showFeedback(
+            transactionError,
+            "Transaction updated, but changes could not be saved.",
+            true
+        );
+    }
+}
+
+function resetTransactionForm() {
+
+    transactionForm.reset();
+
+    editingId = null;
+
+    transactionHeading.textContent = "Add Transaction";
+    transactionSubmit.textContent = "Add Transaction";
+
+    cancelEditButton.hidden = true;
+
+    clearInvalidFields();
+}
+
+function cancelEdit() {
+
+    resetTransactionForm();
+    clearFeedback();
+
+    descriptionInput.focus();
+}
+
+// ========================================
+// 11. DELETE TRANSACTION
+// ========================================
+
+function deleteTransaction(id) {
+
+    const transaction = transactions.find(
+        function (item) {
+            return item.id === id;
+        }
+    );
+
+    if (!transaction) {
+        return;
+    }
+
+    const confirmed = confirm(
+        `Are you sure you want to delete "${transaction.description}"?`
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    clearFeedback();
+
+    transactions = transactions.filter(
+        function (item) {
+            return item.id !== id;
+        }
+    );
+
+    if (editingId === id) {
+        resetTransactionForm();
+    }
+
+    updateInterface();
+
+    if (saveData()) {
+        showFeedback(
+            historyFeedback,
+            "Transaction deleted successfully."
+        );
+    } else {
+        showFeedback(
+            historyFeedback,
+            "Transaction deleted, but changes could not be saved.",
+            true
+        );
+    }
+
+    const nextButton = transactionList.querySelector(".edit-btn");
+
+    if (nextButton) {
+        nextButton.focus();
+    } else {
+        descriptionInput.focus();
+    }
+}
+
+// ========================================
+// 12. RESET APPLICATION
+// ========================================
+
+function resetApp() {
+
+    const confirmed = confirm(
+        "Are you sure you want to reset all budget and transaction data?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    clearFeedback();
+
+    try {
+        localStorage.removeItem(storageKey);
+    } catch (error) {
+
+        showFeedback(
+            resetFeedback,
+            "Saved data could not be cleared.",
+            true
+        );
+
+        return;
+    }
+
+    monthlyBudget = 0;
+    transactions = [];
+    editingId = null;
+
+    budgetForm.reset();
+    budgetAmount.value = "";
+
+    resetTransactionForm();
+
+    updateInterface();
+
+    showFeedback(
+        resetFeedback,
+        "All saved data has been cleared."
+    );
+}
+
+// ========================================
+// 13. UPDATE INTERFACE
+// ========================================
+
+function updateInterface() {
+    displayDashboard();
+    displayCategories();
+    displayTransactions();
+}
+
+// ========================================
+// 14. EVENT LISTENERS
+// ========================================
+
+function registerEvents() {
+
+    budgetForm.addEventListener("submit", setBudget);
+
+    transactionForm.addEventListener(
+        "submit",
+        handleTransactionSubmit
+    );
+
+    cancelEditButton.addEventListener("click", cancelEdit);
+
+    resetButton.addEventListener("click", resetApp);
+
+    typeInput.addEventListener("change", function () {
+
+        if (typeInput.value === "income") {
+            categoryInput.value = "Other";
+        }
+
+        categoryInput.removeAttribute("aria-invalid");
+    });
+
+    // Handle edit and delete buttons.
+    transactionList.addEventListener("click", function (event) {
+
+        const button = event.target.closest("button");
+
+        if (!button) {
+            return;
+        }
+
+        const item = button.closest(".transaction");
+
+        if (!item) {
+            return;
+        }
+
+        const id = item.dataset.id;
+
+        if (button.classList.contains("edit-btn")) {
+            startEdit(id);
+        }
+
+        if (button.classList.contains("delete-btn")) {
+            deleteTransaction(id);
+        }
+    });
+
+    // Remove invalid styles when inputs are corrected.
+    document.querySelectorAll("input, select").forEach(
+        function (element) {
+
+            element.addEventListener("input", function () {
+                element.removeAttribute("aria-invalid");
+            });
+        }
+    );
+}
+
+// ========================================
+// 15. APPLICATION STARTUP
+// ========================================
+
+function initializeApp() {
+
+    // Use custom JavaScript validation messages.
+    budgetForm.noValidate = true;
+    transactionForm.noValidate = true;
+
+    clearFeedback();
+
+    const loaded = loadData();
+
+    budgetAmount.value =
+        monthlyBudget > 0 ? monthlyBudget : "";
+
+    resetTransactionForm();
+
+    updateInterface();
+
+    registerEvents();
+
+    if (!loaded) {
+        showFeedback(
+            historyFeedback,
+            "Saved data could not be loaded. An empty dashboard is being displayed.",
+            true
+        );
+    }
+
+    // Replace the prototype message.
+    const prototypeNote = document.querySelector(".prototype-note");
+
+    if (prototypeNote) {
+        prototypeNote.textContent =
+            "Financial overview for the current month. All amounts are in CAD.";
+    }
+}
+
+initializeApp();

@@ -549,3 +549,9 @@ select[aria-invalid="true"] {
         transition: none;
     }
 }
+
+/* Final Project - Negative Financial Values */
+
+.negative-value {
+    color: var(--danger);
+}
