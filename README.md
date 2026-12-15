@@ -112,4 +112,47 @@ Accessibility features include semantic HTML, labelled form inputs, visible keyb
 ## Development Milestones
 
 | Milestone | Status |
-|---
+|---|---|
+| Milestone 1 – Client Project Brief | Completed |
+| Milestone 2 – Application Planning | Completed |
+| Milestone 3 – Interface Prototype | Completed |
+| Final Project – JavaScript Implementation | Completed |
+| Final Acceptance Testing | Completed |
+
+## Client Communication
+
+The application was developed based on the original client brief. Attempts were made to communicate with the assigned client, but no response was received.
+
+The course instructor was notified on December 14, 2026, regarding the lack of client communication.
+
+Development decisions were documented in the communication log, and the application remained within the original project scope. Final acceptance testing was completed independently. No client feedback or approval was received, and a final client testing invitation was not sent.
+
+## Known Limitations
+
+- Data is stored in the current browser only.
+- Data is not synchronized between devices.
+- Financial totals are calculated using the current calendar month.
+- The monthly budget remains saved until changed or reset.
+- The application does not connect to bank accounts.
+- Optional features outside the original project scope were not implemented.
+
+## Credits
+
+- **Application Developer:** Amon Euteneier
+- **Original StudentWallet Concept:** Katok Mujing
+- **Course Resources:** Algonquin College MTM6302
+- **AI Assistance:** ChatGPT was used to assist with application planning, code generation, debugging and documentation.
+
+## Separate Client Project
+
+My original client project is FlipStudy: Flashcard Trainer, an application designed to help college students study using digital flashcards.
+
+FlipStudy is separate from StudentWallet and was assigned to another student for development.
+
+## Final Status
+
+All five required StudentWallet features have been implemented and tested successfully. The application includes functional JavaScript, financial calculations, transaction management, validation and persistent browser storage.
+
+Final acceptance testing and published website verification have been completed successfully. No outstanding functional issues were identified during testing.
+
+The application is ready for submission.
