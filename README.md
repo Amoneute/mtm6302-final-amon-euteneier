@@ -1,54 +1,76 @@
-# StudentWallet — Student Budget Tracker
+# StudentWallet – Student Budget Tracker
 
-A budget tracker for college and university students. Users can set a monthly budget, record income and expenses by category, and see how much they have left. The finished application will save data in the browser with Local Storage. There are no accounts, bank connections or APIs.
+## Project Information
 
-**Developer:** Amon Euteneier  
-**Client:** Katok  
-**Course:** MTM6302 — Web Development with JavaScript
+- **Developer:** Amon Euteneier
+- **Client:** Katok Mujing
+- **Course:** MTM6302 – Web Development with JavaScript
+- **Project Status:** Final Development Complete
 
-## Planned Features
+## Live Website
 
-- F1 — Monthly Budget
-- F2 — Income and Expenses
-- F3 — Expense Categories
-- F4 — Financial Overview
-- F5 — Transaction History
-- Local Storage and reset functionality
+[StudentWallet – GitHub Pages](https://amoneute.github.io/mtm6302-final-amon-euteneier/)
 
-## Technologies
+## Project Overview
 
-HTML, CSS, JavaScript, DOM manipulation, Local Storage and GitHub Pages.
+StudentWallet is a responsive budgeting application designed for college students who want to manage their income, expenses and monthly spending.
 
-## Responsive Design
+The application allows users to set a monthly budget, record transactions, view spending categories and track their financial situation.
 
-The website uses a mobile-first layout with breakpoints at 600px and 900px. The dashboard is stacked on smaller screens and displayed side by side on desktop.
+## Features
 
-## Project Documentation
+| Feature | Description | Status |
+|---|---|---|
+| F1 – Monthly Budget | Set and update a monthly spending budget. | Implemented |
+| F2 – Income and Expenses | Record income and expense transactions. | Implemented |
+| F3 – Expense Categories | View spending organized by category. | Implemented |
+| F4 – Financial Overview | View income, expenses, available balance and remaining budget. | Implemented |
+| F5 – Transaction History | View, edit and delete recorded transactions. | Implemented |
 
-All planning and development documents are in the `docs` folder.
+### Additional Functionality
 
-- [Original client brief](docs/StudentWallet-Client-Brief.pdf)
-- [Application plan and architecture (includes wireframes)](docs/StudentWallet-Application-Plan.pdf)
-- [Client communication log](docs/communication-log.md)
-- [Milestone 3 progress note](docs/progress-note.md)
-- [Interface state screenshots](docs/screenshots/)
+- Local Storage
+- Input validation
+- Success and error messages
+- Overspending warnings
+- Empty application states
+- Reset functionality
+- Responsive layouts
+- Keyboard-accessible controls
 
-## Project Status
+## Technologies Used
 
-**Milestone 2:** Application planning, architecture and wireframes completed.
+- HTML5
+- CSS3
+- Vanilla JavaScript
+- Local Storage
+- GitHub Pages
+- Visual Studio Code
 
-**Milestone 3:** Responsive HTML and CSS interface completed. The website displays representative financial data and includes prepared empty, success, error and overspending states.
+## How to Use
 
-The JavaScript file contains detailed pseudocode for all required interactions. Full JavaScript functionality and Local Storage will be implemented for the final submission.
+1. Open the published website.
+2. Enter a monthly budget and save it.
+3. Enter a transaction description, amount, type, category and date.
+4. Add the transaction.
+5. Review the financial overview and expense categories.
+6. Use the transaction history to edit or delete existing transactions.
+7. Use the reset button to clear saved application data when needed.
 
-## Live Site
+## Local Setup
 
-[StudentWallet — GitHub Pages Prototype](https://amoneute.github.io/mtm6302-final-amon-euteneier/)
+1. Clone or download this repository.
+2. Open the project folder in Visual Studio Code.
+3. Open `index.html` using Live Server.
+4. The application will run directly in the browser.
 
-## Next Steps
+No additional packages or installations are required.
 
-- Implement budget and transaction functionality.
-- Implement financial calculations and category totals.
-- Implement editing and deleting transactions.
-- Implement Local Storage and reset functionality.
-- Complete final application testing.
+## JavaScript Concepts
+
+The application demonstrates all seven required JavaScript concepts:
+
+- Variables
+- Objects
+- Functions
+- Logic and conditional
